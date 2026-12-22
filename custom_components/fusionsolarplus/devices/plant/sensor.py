@@ -124,6 +124,11 @@ class FusionSolarPlantSensor(CoordinatorEntity, SensorEntity):
         except (TypeError, ValueError):
             return None
 
+        # Starting a charger can add several kW between polls. A measurement
+        # has no counter baseline to protect, even when the step persists.
+        if self._attr_state_class == SensorStateClass.MEASUREMENT:
+            return value
+
         # --- Spike suppression ---
         if self._last_valid_value is not None and self._last_valid_value > 0:
             absolute_jump = value - self._last_valid_value
